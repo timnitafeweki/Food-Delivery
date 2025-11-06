@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food Delivery Website</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f8f8f8;
+    }
+    header {
+      background: #ff4c4c;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      padding: 1rem;
+    }
+    .card {
+      background: white;
+      width: 230px;
+      margin: 10px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      overflow: hidden;
+      text-align: center;
+    }
+    .card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+    .card h3 { margin: 0.5rem 0; }
+    .card p { color: gray; font-size: 0.9rem; margin: 0.3rem 0; }
+    .card button {
+      background: #ff4c4c;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      margin-bottom: 0.8rem;
+      cursor: pointer;
+    }
+    #cart {
+      background: white;
+      padding: 1rem;
+      margin: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    #cart h2 { margin-top: 0; }
+    #cart table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    #cart th, #cart td {
+      border-bottom: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+    #cart button {
+      background: #333;
+      color: white;
+      padding: 0.4rem 0.8rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    #track {
+      background: white;
+      padding: 1rem;
+      margin: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    footer {
+      background: #ff4c4c;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍕 Foodie Express</h1>
+    <p>Delicious food, delivered fast!</p>
+  </header>
+
+  <section class="container" id="menu"></section>
+
+  <section id="cart">
+    <h2>🛒 Your Cart</h2>
+    <table id="cartTable">
+      <tr><th>Item</th><th>Qty</th><th>Price</th><th></th></tr>
+    </table>
+    <h3>Total: $<span id="total">0.00</span></h3>
+    <button onclick="checkout()">Checkout</button>
+  </section>
+
+  <section id="track">
+    <h2>📦 Order Tracking</h2>
+    <p id="status">No current order.</p>
+  </section>
+
+  <footer>© 2025 Foodie Express</footer>
+
+  <script>
+    // MENU DATA
+    const menuItems = [
+      { id: 1, name: "Margherita Pizza", price: 8.99, img: "11.jpg" },
+      { id: 2, name: "Cheeseburger", price: 7.49, img: "12.jpg" },
+      { id: 3, name: "Pasta Alfredo", price: 9.25, img: "13.jpg" },
+      { id: 4, name: "Veggie Wrap", price: 6.50, img: "14.jpg" },
+      { id: 5, name: "French Fries", price: 3.99, img: "15.jpg" },
+    ];
+
+    const menuContainer = document.getElementById("menu");
+    const cartTable = document.getElementById("cartTable");
+    const totalDisplay = document.getElementById("total");
+    const statusDisplay = document.getElementById("status");
+    let cart = {};
+
+    // Render Menu
+    function loadMenu() {
+      menuItems.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="${item.img}" alt="${item.name}">
+          <h3>${item.name}</h3>
+          <p>$${item.price.toFixed(2)}</p>
+          <button onclick="addToCart(${item.id})">Add to Cart</button>
+        `;
+        menuContainer.appendChild(card);
+      });
+    }
+
+    // Add to cart
+    function addToCart(id) {
+      const item = menuItems.find(m => m.id === id);
+      if (!cart[id]) cart[id] = { ...item, qty: 0 };
+      cart[id].qty++;
+      updateCart();
+    }
+
+    // Update Cart UI
+    function updateCart() {
+      cartTable.innerHTML = "<tr><th>Item</th><th>Qty</th><th>Price</th><th></th></tr>";
+      let total = 0;
+      for (let key in cart) {
+        const item = cart[key];
+        total += item.price * item.qty;
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${item.name}</td>
+          <td>${item.qty}</td>
+          <td>$${(item.price * item.qty).toFixed(2)}</td>
+          <td><button onclick='removeItem(${item.id})'>X</button></td>
+        `;
+        cartTable.appendChild(row);
+      }
+      totalDisplay.textContent = total.toFixed(2);
+    }
+
+    function removeItem(id) {
+      delete cart[id];
+      updateCart();
+    }
+
+    // Checkout
+    function checkout() {
+      if (Object.keys(cart).length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      alert("Order placed successfully!");
+      cart = {};
+      updateCart();
+      startTracking();
+    }
+
+    // Simple order tracking simulation
+    function startTracking() {
+      const steps = ["Order Received", "Preparing Food", "Out for Delivery", "Delivered! Enjoy your meal 🍴"];
+      let index = 0;
+      statusDisplay.textContent = steps[index];
+      const interval = setInterval(() => {
+        index++;
+        if (index < steps.length) {
+          statusDisplay.textContent = steps[index];
+        } else {
+          clearInterval(interval);
+        }
+      }, 3000);
+    }
+
+    loadMenu();
+  </script>
+</body>
+</html>
